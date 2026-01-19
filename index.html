@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jan… My Soul’s Only Echo</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,700&family=Lora:ital,wght@0,400;1,400&display=swap');
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: #000;
+  font-family: 'Lora', serif;
+  color: #e0f4ff;
+  overflow-x: hidden;
+}
+
+/* 1. BLUE RAIN CANVAS */
+#rainCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* 2. BLUE SMOKE/FOG AROUND PHOTO */
+.smoke-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.smoke-wrap::before {
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.2) 0%, transparent 70%);
+  filter: blur(40px);
+  animation: drift 8s infinite alternate;
+  z-index: -1;
+}
+
+@keyframes drift {
+  from { transform: translate(-20px, -20px) scale(1); opacity: 0.4; }
+  to { transform: translate(20px, 20px) scale(1.2); opacity: 0.8; }
+}
+
+/* CINEMATIC SECTIONS */
+section {
+  position: relative;
+  z-index: 2;
+  min-height: 110vh;
+  padding: 100px 12%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  filter: blur(20px);
+  transform: translateY(60px);
+  transition: all 3.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+section.show {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3em, 8vw, 5em);
+  color: #00d4ff;
+  text-shadow: 0 0 35px rgba(0, 212, 255, 0.6);
+  margin-bottom: 20px;
+}
+
+.type {
+  font-size: clamp(1.1em, 4vw, 1.6em);
+  line-height: 2.2;
+  max-width: 850px;
+  color: #b3e5fc;
+  font-style: italic;
+  white-space: pre-wrap;
+  text-shadow: 2px 2px 10px rgba(0,0,0,0.9);
+}
+
+/* POEM BOX */
+.poem-box {
+  margin: 40px 0;
+  padding: 30px;
+  border-left: 3px solid #00d4ff;
+  background: rgba(0, 212, 255, 0.05);
+  text-align: left;
+  backdrop-filter: blur(8px);
+}
+
+.poem-line {
+  display: block;
+  font-size: 1.3em;
+  margin-bottom: 12px;
+  color: #88ddff;
+  letter-spacing: 1px;
+}
+
+/* PHOTO STYLING */
+.photo-box {
+  position: relative;
+  width: 300px;
+  height: 400px;
+  margin: 40px 0;
+  border: 1px solid rgba(0, 212, 255, 0.5);
+  padding: 8px;
+  background: rgba(0,0,0,0.8);
+  box-shadow: 0 0 50px rgba(0, 212, 255, 0.3);
+  animation: heartPulse 5s infinite ease-in-out;
+}
+
+.photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: brightness(0.85) contrast(1.1);
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+/* THE HUGGING HEARTS */
+.embrace {
+  display: flex;
+  gap: 30px;
+  margin-top: 40px;
+  font-size: 70px;
+}
+
+.heart-glow {
+  color: #00d4ff;
+  text-shadow: 0 0 40px #00d4ff;
+  opacity: 0;
+  transition: 5s all ease;
+}
+
+.active .heart-left { transform: translateX(45px); opacity: 1; }
+.active .heart-right { transform: translateX(-45px); opacity: 1; }
+
+/* THE ACTION BUTTON */
+.btn-final {
+  margin-top: 60px;
+  padding: 22px 60px;
+  background: transparent;
+  border: 1px solid #00d4ff;
+  color: #00d4ff;
+  font-size: 1.1em;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.6s;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  z-index: 10;
+}
+
+.btn-final:hover {
+  background: #00d4ff;
+  color: #000;
+  box-shadow: 0 0 100px #00d4ff;
+}
+
+/* HIDDEN END SCREEN */
+#end-screen {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 4s ease;
+}
+
+#end-screen h2 {
+  color: #00d4ff;
+  font-size: 2.5em;
+  text-shadow: 0 0 20px #00d4ff;
+}
+
+footer { padding: 120px; opacity: 0.3; text-align: center; }
+</style>
+</head>
+<body>
+
+<canvas id="rainCanvas"></canvas>
+
+<div id="end-screen">
+    <h2>I am waiting for you...</h2>
+    <p style="color:white; font-style:italic;">I'll be here, no matter how long it takes.</p>
+</div>
+
+<section>
+  <h1>Jan…</h1>
+  <div class="type" data-text="Scroll slowly.\nThis is not just a page.\nThis is my heart… walking back to you.\nLimping, perhaps, but moving only toward you."></div>
+</section>
+
+<section>
+  <div class="type" data-text="I hurt you.\nI watched the tears fall and realized\nI was the one who broke the person\nwho was busy trying to fix me.\nLosing your trust changed me forever."></div>
+</section>
+
+<section>
+  <div class="type" data-text="I replay the moments where love needed patience,\nbut I answered with silence.\nWhere you needed safety,\nbut I brought doubt.\nEvery time I close my eyes, I see the pain I caused you."></div>
+</section>
+
+<section>
+  <div class="smoke-wrap">
+    <div class="photo-box">
+      <img src="us.jpg" alt="Our Memory" onerror="this.src='https://i.ibb.co/fzk9jbxb/Gemini-Generated-Image-tot41atot41atot4.png'">
+    </div>
+  </div>
+  <div class="type" data-text="I failed to protect the one thing\nyou trusted me with — your heart.\nI looked at you today and realized\nI don't just want to be 'fine'—\nI want to be the reason you never cry again."></div>
+</section>
+
+<section>
+  <div class="poem-box">
+    <span class="poem-line">"The Blue Hour"</span>
+    <span class="poem-line">The stars are weeping blue tonight,</span>
+    <span class="poem-line">For I’m the one who dimmed your light.</span>
+    <span class="poem-line">I’d give my breath to see you smile,</span>
+    <span class="poem-line">To hold your heart for just a while.</span>
+    <span class="poem-line">Forgive the man who lost his way,</span>
+    <span class="poem-line">And let me turn the night to day.</span>
+  </div>
+</section>
+
+<section>
+  <div class="type" data-text="16/08/2025\nThe day my soul finally found its home.\nEverything I am… chooses you.\nEvery single day. Even the hard ones.\nEspecially the hard ones."></div>
+</section>
+
+<section>
+  <div class="type" data-text="Yet even now… my heart still chooses you.\nNot loudly. Not perfectly.\nBut honestly.\nIf love can heal what I broke,\nlet me spend my life proving it to you.\nSlowly. Gently. Truthfully."></div>
+
+  <div class="embrace">
+    <span class="heart-glow heart-left">💙</span>
+    <span class="heart-glow heart-right">💙</span>
+  </div>
+
+  <button class="btn-final" onclick="launchEnd()">
+    If your heart allows… come back to me 🤍
+  </button>
+</section>
+
+<footer>
+  No matter where life takes us — my heart will always recognize yours.
+</footer>
+
+<script>
+/* 1. BLUE HEART RAIN SCRIPT */
+const canvas = document.getElementById('rainCanvas');
+const ctx = canvas.getContext('2d');
+let w, h;
+let hearts = [];
+
+function init() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+
+class HeartRain {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * w;
+    this.y = Math.random() * -h;
+    this.vy = Math.random() * 2 + 1;
+    this.size = Math.random() * 12 + 6;
+    this.opacity = Math.random() * 0.4 + 0.1;
+  }
+  draw() {
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = `${this.size}px serif`;
+    ctx.fillText('💙', this.x, this.y);
+    this.y += this.vy;
+    if (this.y > h) this.reset();
+  }
+}
+
+function createRain() { for (let i = 0; i < 40; i++) hearts.push(new HeartRain()); }
+function animateRain() {
+  ctx.clearRect(0, 0, w, h);
+  hearts.forEach(heart => heart.draw());
+  requestAnimationFrame(animateRain);
+}
+
+window.addEventListener('resize', init);
+init(); createRain(); animateRain();
+
+/* 2. TYPEWRITER SCRIPT */
+function typeText(el) {
+  const text = el.dataset.text;
+  let i = 0;
+  el.innerHTML = "";
+  function type() {
+    if (i < text.length) {
+      if (text.substring(i, i+2) === "\\n") {
+        el.innerHTML += "<br>"; i += 2;
+        setTimeout(type, 800);
+      } else {
+        el.innerHTML += text[i];
+        let delay = text[i] === "." || text[i] === "—" || text[i] === "," ? 700 : 50;
+        i++; setTimeout(type, delay);
+      }
+    }
+  }
+  type();
+}
+
+/* 3. SCROLL OBSERVER */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("show");
+      const t = entry.target.querySelector(".type");
+      if (t && !t.classList.contains("typed")) {
+        t.classList.add("typed");
+        setTimeout(() => typeText(t), 1200);
+      }
+      const embrace = entry.target.querySelector(".embrace");
+      if (embrace) embrace.classList.add("active");
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll("section").forEach(sec => observer.observe(sec));
+
+/* 4. FINAL BUTTON ACTION */
+function launchEnd() {
+  document.getElementById('end-screen').style.opacity = '1';
+  document.getElementById('end-screen').style.pointerEvents = 'auto';
+  
+  setTimeout(() => {
+    window.location.href = "mailto:hrkprime23@gmail.com?subject=For Jan&body=I felt your heart. I am ready to come home.";
+  }, 4500);
+}
+</script>
+
+</body>
+</html>
